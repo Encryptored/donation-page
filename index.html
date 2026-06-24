@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mock Ad Site</title>
+    <!-- Supabase JS -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+        body { background: #f5f7fa; color: #1a1a2e; min-height: 100vh; display: flex; flex-direction: column; }
+        .container { max-width: 900px; margin: 0 auto; padding: 20px; width: 100%; }
+        header { background: #16213e; color: white; padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; }
+        header h1 { font-size: 1.4rem; }
+        #auth-section, #dashboard { display: none; }
+        .auth-form { background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); max-width: 400px; margin: 40px auto; }
+        .auth-form h2 { margin-bottom: 20px; }
+        .auth-form input { width: 100%; padding: 12px; margin-bottom: 12px; border: 1px solid #ddd; border-radius: 8px; font-size: 1rem; }
+        .auth-form button { width: 100%; padding: 12px; background: #0f3460; color: white; border: none; border-radius: 8px; font-size: 1rem; cursor: pointer; }
+        .auth-form .toggle { text-align: center; margin-top: 12px; color: #0f3460; cursor: pointer; }
+        .card { background: white; border-radius: 12px; padding: 20px; margin-bottom: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+        .ad-slot { background: #e8e8e8; border: 2px dashed #aaa; border-radius: 8px; padding: 30px; text-align: center; margin: 20px 0; cursor: pointer; transition: 0.2s; }
+        .ad-slot:hover { background: #ddd; }
+        .ad-slot .ad-label { font-size: 0.8rem; color: #666; margin-bottom: 8px; }
+        .ad-slot .ad-content { font-size: 1.2rem; font-weight: bold; color: #333; }
+        .earnings { font-size: 1.5rem; font-weight: bold; color: #0f3460; }
+        .btn { padding: 10px 20px; background: #0f3460; color: white; border: none; border-radius: 8px; cursor: pointer; }
+        .btn:hover { background: #1a4a7a; }
+        #user-info { display: flex; align-items: center; gap: 15px; }
+        #logout-btn { background: transparent; border: 1px solid white; color: white; padding: 6px 14px; border-radius: 6px; cursor: pointer; }
+        .stats { display: flex; gap: 20px; flex-wrap: wrap; }
+        .stat { flex: 1; min-width: 120px; background: #f0f4ff; padding: 15px; border-radius: 8px; text-align: center; }
+        .stat-value { font-size: 1.8rem; font-weight: bold; }
+        .stat-label { font-size: 0.85rem; color: #555; }
+        @media (max-width: 600px) { .stats { flex-direction: column; } }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>🖥️ Mock Ad Site</h1>
+        <div id="user-info">
+            <span id="user-email"></span>
+            <button id="logout-btn" onclick="logout()">Logout</button>
+        </div>
+    </header>
+
+    <div class="container">
+        <!-- Auth Section -->
+        <div id="auth-section">
+            <div class="auth-form" id="login-form">
+                <h2>Login</h2>
+                <input type="email" id="login-email" placeholder="Email" required>
+                <input type="password" id="login-password" placeholder="Password" required>
+                <button onclick="login()">Login</button>
+                <p class="toggle" onclick="showSignup()">Don't have an account? Sign up</p>
+            </div>
+            <div class="auth-form" id="signup-form" style="display:none;">
+                <h2>Sign Up</h2>
+                <input type="email" id="signup-email" placeholder="Email" required>
+                <input type="password" id="signup-password" placeholder="Password" required>
+                <button onclick="signup()">Sign Up</button>
+                <p class="toggle" onclick="showLogin()">Already have an account? Login</p>
+            </div>
+        </div>
+
+        <!-- Dashboard -->
+        <div id="dashboard">
+            <div class="card">
+                <h2>📊 Dashboard</h2>
+                <div class="stats">
+                    <div class="stat">
+                        <div class="stat-value" id="total-earnings">$0.00</div>
+                        <div class="stat-label">Total Earnings</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-value" id="ad-clicks">0</div>
+                        <div class="stat-label">Ad Clicks</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-value" id="page-views">0</div>
+                        <div class="stat-label">Page Views</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>📢 Ad Placements (Click to simulate)</h2>
+                <div class="ad-slot" onclick="clickAd(1)">
+                    <div class="ad-label">Ad Slot #1 - 728x90</div>
+                    <div class="ad-content">📺 Your Ad Here</div>
+                </div>
+                <div class="ad-slot" onclick="clickAd(2)">
+                    <div class="ad-label">Ad Slot #2 - 300x250</div>
+                    <div class="ad-content">📺 Your Ad Here</div>
+                </div>
+                <div class="ad-slot" onclick="clickAd(3)">
+                    <div class="ad-label">Ad Slot #3 - 300x600</div>
+                    <div class="ad-content">📺 Your Ad Here</div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>⚙️ Settings</h2>
+                <p>When you have a real domain and ad network (e.g., Google AdSense), replace the ad slot content with real ad code.</p>
+                <p>All earnings are simulated and stored in Supabase.</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ===== CONFIGURE YOUR SUPABASE PROJECT HERE =====
+        const SUPABASE_URL = 'https://your-project.supabase.co';   // Replace with your URL
+        const SUPABASE_ANON_KEY = 'your-anon-key';                // Replace with your anon key
+        // ===============================================
+
+        const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+        let currentUser = null;
+
+        // Auth UI toggles
+        function showSignup() {
+            document.getElementById('login-form').style.display = 'none';
+            document.getElementById('signup-form').style.display = 'block';
+        }
+        function showLogin() {
+            document.getElementById('login-form').style.display = 'block';
+            document.getElementById('signup-form').style.display = 'none';
+        }
+
+        // Signup
+        async function signup() {
+            const email = document.getElementById('signup-email').value;
+            const password = document.getElementById('signup-password').value;
+            const { data, error } = await supabase.auth.signUp({ email, password });
+            if (error) { alert(error.message); return; }
+            alert('Check your email for confirmation! (If email confirmation is disabled, you can login now.)');
+            showLogin();
+        }
+
+        // Login
+        async function login() {
+            const email = document.getElementById('login-email').value;
+            const password = document.getElementById('login-password').value;
+            const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+            if (error) { alert(error.message); return; }
+            currentUser = data.user;
+            loadDashboard();
+        }
+
+        // Logout
+        async function logout() {
+            await supabase.auth.signOut();
+            currentUser = null;
+            document.getElementById('auth-section').style.display = 'block';
+            document.getElementById('dashboard').style.display = 'none';
+            document.getElementById('user-email').textContent = '';
+        }
+
+        // Load dashboard after login
+        async function loadDashboard() {
+            document.getElementById('auth-section').style.display = 'none';
+            document.getElementById('dashboard').style.display = 'block';
+            document.getElementById('user-email').textContent = currentUser.email;
+
+            // Ensure user has a profile row
+            await ensureProfile();
+            // Load stats
+            await updateStats();
+        }
+
+        // Create profile if not exists
+        async function ensureProfile() {
+            const { data, error } = await supabase
+                .from('profiles')
+                .select('id')
+                .eq('id', currentUser.id)
+                .single();
+            if (error && error.code === 'PGRST116') {
+                // No profile yet, create one
+                await supabase.from('profiles').insert({
+                    id: currentUser.id,
+                    email: currentUser.email,
+                    total_earnings: 0,
+                    total_clicks: 0,
+                    page_views: 0
+                });
+            }
+        }
+
+        // Update displayed stats
+        async function updateStats() {
+            const { data, error } = await supabase
+                .from('profiles')
+                .select('total_earnings, total_clicks, page_views')
+                .eq('id', currentUser.id)
+                .single();
+            if (error) { console.error(error); return; }
+            document.getElementById('total-earnings').textContent = `${data.total_earnings.toFixed(2)}`;
+            document.getElementById('ad-clicks').textContent = data.total_clicks;
+            document.getElementById('page-views').textContent = data.page_views;
+        }
+
+        // Simulate ad click
+        async function clickAd(slotId) {
+            if (!currentUser) return;
+            // Increment clicks and earnings (e.g., $0.10 per click)
+            const { data: profile, error: fetchError } = await supabase
+                .from('profiles')
+                .select('total_earnings, total_clicks, page_views')
+                .eq('id', currentUser.id)
+                .single();
+            if (fetchError) { console.error(fetchError); return; }
+            const newClicks = (profile.total_clicks || 0) + 1;
+            const newEarnings = (profile.total_earnings || 0) + 0.10;
+            const { error: updateError } = await supabase
+                .from('profiles')
+                .update({ total_clicks: newClicks, total_earnings: newEarnings })
+                .eq('id', currentUser.id);
+            if (updateError) { console.error(updateError); return; }
+            // Visual feedback
+            alert(`💰 +$0.10 from Ad Slot #${slotId}`);
+            await updateStats();
+        }
+
+        // Track page view on load (once per session)
+        async function trackPageView() {
+            if (!currentUser) return;
+            const { data: profile } = await supabase
+                .from('profiles')
+                .select('page_views')
+                .eq('id', currentUser.id)
+                .single();
+            if (profile) {
+                const newViews = (profile.page_views || 0) + 1;
+                await supabase.from('profiles').update({ page_views: newViews }).eq('id', currentUser.id);
+                await updateStats();
+            }
+        }
+
+        // Check existing session on load
+        window.onload = async function() {
+            const { data: { session } } = await supabase.auth.getSession();
+            if (session) {
+                currentUser = session.user;
+                loadDashboard();
+                trackPageView();
+            } else {
+                document.getElementById('auth-section').style.display = 'block';
+            }
+        };
+    </script>
+</body>
+</html>
