@@ -1,10 +1,9 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>💰 EarnCoins – Watch Ads, Earn Rewards</title>
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <style>
         * {
             margin: 0;
@@ -17,21 +16,19 @@
             min-height: 100vh;
             display: flex;
             justify-content: center;
-            align-items: center;
+           -items: center;
             padding: 20px;
         }
         .app {
             max-width: 1100px;
             width: 100%;
-            background: rgba(255,255,255,0.05);
+            background: rgba(255, 255, 255, 0.05);
             backdrop-filter: blur(20px);
             border-radius: 40px;
             padding: 30px;
-            border: 1px solid rgba(255,255,255,0.08);
-            box-shadow: 0 30px 60px rgba(0,0,0,0.6);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.6);
         }
-
-        /* Header */
         header {
             display: flex;
             justify-content: space-between;
@@ -48,14 +45,15 @@
         .logo h1 {
             color: #f7d44a;
             font-size: 2rem;
-            text-shadow: 0 0 20px rgba(247,212,74,0.3);
+            text-shadow: 0 0 20px rgba(247, 212, 74, 0.3);
+            letter-spacing: -1px;
         }
         .logo span {
             color: #fff;
             font-weight: 300;
         }
         .visitor-badge {
-            background: rgba(255,255,255,0.1);
+            background: rgba(255, 255, 255, 0.1);
             border-radius: 50px;
             padding: 8px 20px;
             color: #bbb;
@@ -64,12 +62,6 @@
             align-items: center;
             gap: 8px;
         }
-        .visitor-badge i {
-            font-style: normal;
-            color: #f7d44a;
-        }
-
-        /* Main Layout */
         .main-grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
@@ -80,13 +72,11 @@
                 grid-template-columns: 1fr;
             }
         }
-
-        /* Ad Panel */
         .ad-panel {
-            background: rgba(255,255,255,0.03);
+            background: rgba(255, 255, 255, 0.03);
             border-radius: 28px;
             padding: 25px;
-            border: 1px solid rgba(255,255,255,0.06);
+            border: 1px solid rgba(255, 255, 255, 0.06);
         }
         .ad-container {
             background: #0e111b;
@@ -97,24 +87,29 @@
             justify-content: center;
             position: relative;
             overflow: hidden;
-            margin-bottom: 20px;
         }
-        .ad-video {
+        .ad-placeholder {
             width: 100%;
             height: 100%;
-            object-fit: cover;
-            display: block;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: radial-gradient(circle at 30% 40%, #ff8c00, #e65c00);
+            color: #fff;
+            font-size: 1.8rem;
+            font-weight: bold;
+            text-shadow: 0 4px 20px rgba(0,0,0,0.5);
         }
         .ad-overlay {
             position: absolute;
             inset: 0;
-            background: rgba(0,0,0,0.3);
+            background: rgba(0, 0, 0, 0.4);
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
             color: white;
-            font-size: 1.5rem;
             font-weight: bold;
             text-shadow: 0 4px 20px rgba(0,0,0,0.8);
             transition: opacity 0.3s;
@@ -123,10 +118,10 @@
             opacity: 0;
             pointer-events: none;
         }
-        .ad-timer {
+        .ad-overlay .timer {
             font-size: 2.2rem;
-            margin-top: 10px;
             color: #f7d44a;
+            margin-top: 10px;
         }
         .start-btn {
             background: linear-gradient(135deg, #f7d44a, #f5a623);
@@ -134,51 +129,53 @@
             color: #121212;
             font-size: 1.2rem;
             font-weight: bold;
-            padding: 16px 40px;
+            padding: 14px 40px;
             border-radius: 60px;
             cursor: pointer;
             transition: transform 0.2s, box-shadow 0.2s;
-            box-shadow: 0 8px 30px rgba(247,212,74,0.4);
+            box-shadow: 0 8px 30px rgba(247, 212, 74, 0.4);
             margin-top: 20px;
+            width: 100%;
+            max-width: 300px;
         }
-        .start-btn:hover {
-            transform: scale(1.05);
-            box-shadow: 0 12px 40px rgba(247,212,74,0.6);
+        .start-btn:hover:not(:disabled) {
+            transform: scale(1.02);
+            box-shadow: 0 12px 40px rgba(247, 212, 74, 0.6);
         }
         .start-btn:disabled {
             opacity: 0.6;
             cursor: not-allowed;
             transform: none;
         }
-
-        /* Coin animation area */
         .coin-area {
             position: relative;
             height: 200px;
-            background: rgba(0,0,0,0.2);
+            background: rgba(0, 0, 0, 0.2);
             border-radius: 20px;
             overflow: hidden;
             margin-top: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
         }
         .coin-counter {
             position: absolute;
             top: 50%;
             left: 50%;
             transform: translate(-50%, -50%);
-            font-size: 3rem;
+            font-size: 2.8rem;
             color: #f7d44a;
             font-weight: bold;
-            text-shadow: 0 0 30px rgba(247,212,74,0.5);
+            text-align: center;
+            line-height: 1.3;
+            text-shadow: 0 0 30px rgba(247, 212, 74, 0.4);
             z-index: 5;
+            pointer-events: none;
         }
         .coin-counter small {
+            display: block;
             font-size: 1rem;
             color: #ccc;
-            display: block;
-            text-align: center;
+            font-weight: 400;
         }
-
-        /* Flying coins (SVG) */
         .coin {
             position: absolute;
             width: 40px;
@@ -189,15 +186,20 @@
         .coin svg {
             width: 100%;
             height: 100%;
-            filter: drop-shadow(0 0 10px rgba(247,212,74,0.8));
+            filter: drop-shadow(0 0 8px rgba(247, 212, 74, 0.9));
         }
-
-        /* Leaderboard */
+        @keyframes flyCoin {
+            0% { transform: translate(0, 0) scale(1); opacity: 1; }
+            100% { transform: translate(var(--dx), var(--dy)) scale(0.3); opacity: 0; }
+        }
+        .coin-fly {
+            animation: flyCoin 1.2s ease-out forwards;
+        }
         .leaderboard-panel {
-            background: rgba(255,255,255,0.03);
+            background: rgba(255, 255, 255, 0.03);
             border-radius: 28px;
             padding: 25px;
-            border: 1px solid rgba(255,255,255,0.06);
+            border: 1px solid rgba255, 255, 255, 0.06);
         }
         .leaderboard-panel h2 {
             color: #fff;
@@ -212,40 +214,42 @@
         }
         .leaderboard-list {
             list-style: none;
+            padding: 0;
+            margin: 0;
         }
         .leaderboard-item {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            padding: 14px 16px;
-            background: rgba(255,255,255,0.04);
+            padding: 14px 18px;
+            background: rgba(255, 255, 255, 0.04);
             border-radius: 14px;
             margin-bottom: 8px;
             color: #ddd;
             transition: background 0.2s;
         }
         .leaderboard-item:nth-child(1) {
-            background: rgba(247,212,74,0.15);
+            background: rgba(247, 212, 74, 0.15);
             color: #f7d44a;
         }
         .leaderboard-item:nth-child(2) {
-            background: rgba(192,192,192,0.1);
+            background: rgba(192, 192, 192, 0.1);
             color: #cfcfcf;
         }
         .leaderboard-item:nth-child(3) {
-            background: rgba(205,127,50,0.1);
+            background: rgba(205, 127, 50, 0.1);
             color: #cd7f32;
         }
-        .leaderboard-rank {
+        .rank {
             font-weight: bold;
             width: 30px;
         }
-        .leaderboard-name {
+        .name {
             flex: 1;
             margin-left: 10px;
             font-weight: 500;
         }
-        .leaderboard-earnings {
+        .earnings {
             color: #f7d44a;
             font-weight: bold;
         }
@@ -253,29 +257,40 @@
             color: #777;
             text-align: center;
             padding: 40px 20px;
+            font-style: italic;
         }
-
-        /* Footer */
         footer {
             margin-top: 30px;
             text-align: center;
             color: #555;
             font-size: 0.85rem;
+            border-top: 1px solid rgba(255,255,255,0.05);
+            padding-top: 20px;
         }
-
-        /* Keyframes */
-        @keyframes flyToCounter {
-            0% {
-                transform: translate(0, 0) scale(1);
-                opacity: 1;
-            }
-            100% {
-                transform: translate(var(--tx), var(--ty)) scale(0.3);
-                opacity: 0;
-            }
+        .stats-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 15px;
         }
-        .coin-fly {
-            animation: flyToCounter 1.2s ease-out forwards;
+        .stat-box {
+            flex: 1;
+            background: rgba(255,255,255,0.04);
+            border-radius: 12px;
+            padding: 12px;
+            text-align: center;
+        }
+        .stat-box .label {
+            color: #888;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .stat-box .value {
+            color: #f7d44a;
+            font-size: 1.4rem;
+            font-weight: bold;
+            margin-top: 4px;
         }
     </style>
 </head>
@@ -289,21 +304,34 @@
             <div class="visitor-badge">
                 🆔 Your ID: <span id="visitor-id">•••</span>
             </div>
+       
         </header>
 
         <div class="main-grid">
             <!-- Left: Ad Panel -->
             <div class="ad-panel">
                 <div class="ad-container" id="adContainer">
-                    <!-- Example ad (animated GIF or static? We'll use a gradient placeholder + timer) -->
-                    <div class="ad-video" style="background: radial-gradient(circle at 20% 30%, #ff8c00, #ff4500); display: flex; align-items: center; justify-content: center;">
-                        <div style="color: white; font-size: 2rem; font-weight: bold; text-shadow: 0 4px 20px rgba(0,0,0,0.8);">🎬 Example Ad</div>
+                    <div class="ad-placeholder">
+                        <div>🎬 Example Ad</div>
+                        <div style="font-size:1rem;margin-top:8px;opacity:0.7;">Sponsored Content</div>
                     </div>
                     <div class="ad-overlay" id="adOverlay">
                         <div>Watch 30 seconds to earn</div>
-                        <div class="ad-timer" id="timerDisplay">30s</div>
+                        <div class="timer" id="timerDisplay">30s</div>
                     </div>
                 </div>
+
+                <div style="display:flex;gap:12px;margin-top:16px;">
+                    <div class="stat-box" style="flex:1;">
+                        <div class="label">Your Earnings</div>
+                        <div class="value" id="sessionEarnings">$0.00</div>
+                    </div>
+                    <div class="stat-box" style="flex:1;">
+                        <div class="label">Watched</div>
+                        <div class="value" id="watchCount">0</div>
+                    </div>
+                </div>
+
                 <button class="start-btn" id="startBtn">▶ Start Earning</button>
 
                 <!-- Coin animation area -->
@@ -318,165 +346,102 @@
             <!-- Right: Leaderboard -->
             <div class="leaderboard-panel">
                 <h2>🏆 Top <span>Contributors</span></h2>
+                <div style="margin-bottom:16px;font-size:0.9rem;color:#888;">
+                    Updated every 15 seconds • <span id="leaderboardTime">just now</span>
+                </div>
                 <ul class="leaderboard-list" id="leaderboardList">
-                    <li class="no-data">Loading...</li>
+                    <li class="no-data">Loading leaderboard...</li>
                 </ul>
             </div>
         </div>
-        <footer>⏱️ Each view earns $0.05 • Leaderboard updates every 15s</footer>
+
+        <footer>
+            ⏱️ Each view earns <strong>$0.05</strong> • 
+            Total earnings: <span id="totalEarningsFooter">$0.00</span>
+        </footer>
     </div>
 
     <script>
-        // ===== SUPABASE CONFIG =====
-        const SUPABASE_URL = 'https://your-project.supabase.co';   // <-- REPLACE
-        const SUPABASE_ANON_KEY = 'your-anon-key';                // <-- REPLACE
-        // ===========================
-
-        const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-
-        // Anonymous visitor ID (stored in localStorage)
+        // ========== VISITOR ID ==========
         let visitorId = localStorage.getItem('earncoins_visitor_id');
         if (!visitorId) {
-            visitorId = crypto.randomUUID ? crypto.randomUUID() : 'v-' + Date.now() + '-' + Math.random().toString(36).substr(2, 9);
+            visitorId = 'v-' + Date.now() + '-' + Math.random().toString(36).substr(2, 9);
             localStorage.setItem('earncoins_visitor_id', visitorId);
         }
         document.getElementById('visitor-id').textContent = visitorId.slice(0, 8) + '...';
 
-        // State
+        // ========== STATE ==========
         let isEarning = false;
         let timer = 30;
         let timerInterval = null;
-        let earnedThisVisit = 0;
-        const CLICK_VALUE = 0.05; // $0.05 per full view
+        let sessionEarnings = 0;
+        let watchCount = 0;
+        const CLICK_VALUE = 0.05;
 
-        // DOM refs
+        // ========== DOM REFS ==========
         const startBtn = document.getElementById('startBtn');
         const timerDisplay = document.getElementById('timerDisplay');
         const adOverlay = document.getElementById('adOverlay');
         const coinCounter = document.getElementById('coinCounter');
         const coinArea = document.getElementById('coinArea');
+        const sessionEarningsEl = document.getElementById('sessionEarnings');
+        const watchCountEl = document.getElementById('watchCount');
         const leaderboardList = document.getElementById('leaderboardList');
+        const leaderboardTime = document.getElementById('leaderboardTime');
+        const totalEarningsFooter = document.getElementById('totalEarningsFooter');
 
-        // Utility: format currency
+        // ========== HELPERS ==========
         function formatMoney(amount) {
-            return ' + amount.toFixed(2);
+            return '$' + amount.toFixed(2);
         }
 
-        // Animate coins flying to counter
+        function updateUI() {
+            coinCounter.innerHTML = `
+                ${formatMoney(sessionEarnings)}
+                <small>earned this visit</small>
+            `;
+            sessionEarningsEl.textContent = formatMoney(sessionEarnings);
+            watchCountEl.textContent = watchCount;
+            totalEarningsFooter.textContent = formatMoney(sessionEarnings);
+        }
+
+        // ========== COIN ANIMATION ==========
         function spawnCoin() {
             if (!coinArea) return;
             const coin = document.createElement('div');
             coin.className = 'coin';
-            // Random start position inside coin area (avoid edges)
             const x = Math.random() * (coinArea.offsetWidth - 60) + 20;
             const y = Math.random() * (coinArea.offsetHeight - 60) + 20;
             coin.style.left = x + 'px';
             coin.style.top = y + 'px';
 
-            // SVG gold coin
             coin.innerHTML = `
                 <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
                     <circle cx="50" cy="50" r="45" fill="#f7d44a" stroke="#d4a017" stroke-width="4"/>
-                    <text x="50" y="62" font-size="38" font-weight="bold" fill="#b8860b" text-anchor="middle">%%CODE0BLOCK%%lt;/text>
+                    <text x="50" y="62" font-size="38" font-weight="bold" fill="#b8860b" text-anchor="middle">$</text>
                 </svg>
             `;
             coinArea.appendChild(coin);
 
-            // Calculate translate to counter (center of coinArea)
             const rect = coinArea.getBoundingClientRect();
-            const counterX = rect.width / 2 - 20;
-            const counterY = rect.height / 2 - 20;
-            const dx = counterX - x;
-            const dy = counterY - y;
-            coin.style.setProperty('--tx', dx + 'px');
-            coin.style.setProperty('--ty', dy + 'px');
+            const cx = rect.width / 2 - 20;
+            const cy = rect.height / 2 - 20;
+            const dx = cx - x;
+            const dy = cy - y;
+            coin.style.setProperty('--dx', dx + 'px');
+            coin.style.setProperty('--dy', dy + 'px');
             coin.classList.add('coin-fly');
 
-            // Remove after animation
-            setTimeout(() => {
-                coin.remove();
-            }, 1300);
+            setTimeout(() => coin.remove(), 1300);
         }
 
-        // Update counter display
-        function updateCounter() {
-            coinCounter.innerHTML = `
-                ${formatMoney(earnedThisVisit)}
-                <small>earned this visit</small>
-            `;
-        }
-
-        // Save earning to Supabase (upsert)
-        async function saveEarning(amount) {
-            try {
-                // Insert a row into a "views" table? We'll use a simple table "visitors" with earnings.
-                // First ensure visitor exists, then update earnings.
-                const { data: existing, error: fetchError } = await supabase
-                    .from('visitors')
-                    .select('id, total_earnings')
-                    .eq('id', visitorId)
-                    .maybeSingle();
-
-                if (fetchError) {
-                    console.error('Fetch error:', fetchError);
-                    return;
-                }
-
-                if (existing) {
-                    const newTotal = (existing.total_earnings || 0) + amount;
-                    await supabase
-                        .from('visitors')
-                        .update({ total_earnings: newTotal, last_view: new Date().toISOString() })
-                        .eq('id', visitorId);
-                } else {
-                    await supabase
-                        .from('visitors')
-                        .insert({ id: visitorId, total_earnings: amount, last_view: new Date().toISOString() });
-                }
-            } catch (err) {
-                console.error('Supabase error:', err);
+        function spawnCoinRain() {
+            for (let i = 0; i < 12; i++) {
+                setTimeout(() => spawnCoin(), i * 120);
             }
         }
 
-        // Load leaderboard
-        async function loadLeaderboard() {
-            try {
-                const { data, error } = await supabase
-                    .from('visitors')
-                    .select('id, total_earnings')
-                    .order('total_earnings', { ascending: false })
-                    .limit(10);
-
-                if (error) {
-                    console.error(error);
-                    return;
-                }
-
-                if (!data || data.length === 0) {
-                    leaderboardList.innerHTML = '<li class="no-data">No earnings yet. Be the first!</li>';
-                    return;
-                }
-
-                let html = '';
-                data.forEach((row, index) => {
-                    const rank = index + 1;
-                    const shortId = row.id.slice(0, 6) + '...';
-                    const earnings = row.total_earnings || 0;
-                    html += `
-                        <li class="leaderboard-item">
-                            <span class="leaderboard-rank">#${rank}</span>
-                            <span class="leaderboard-name">${shortId}</span>
-                            <span class="leaderboard-earnings">${formatMoney(earnings)}</span>
-                        </li>
-                    `;
-                });
-                leaderboardList.innerHTML = html;
-            } catch (err) {
-                console.error(err);
-            }
-        }
-
-        // Start earning flow
+        // ========== EARNING LOGIC ==========
         function startEarning() {
             if (isEarning) return;
             isEarning = true;
@@ -486,68 +451,132 @@
             timerDisplay.textContent = timer + 's';
             adOverlay.classList.remove('hidden');
 
-            // Timer countdown
             timerInterval = setInterval(() => {
                 timer--;
                 timerDisplay.textContent = timer + 's';
                 if (timer <= 0) {
                     clearInterval(timerInterval);
                     timerInterval = null;
-                    // Complete
-                    adOverlay.classList.add('hidden');
-                    startBtn.disabled = false;
-                    startBtn.textContent = '▶ Start Earning';
-                    isEarning = false;
-
-                    // Add earnings
-                    earnedThisVisit += CLICK_VALUE;
-                    updateCounter();
-
-                    // Spawn multiple coins
-                    for (let i = 0; i < 10; i++) {
-                        setTimeout(() => spawnCoin(), i * 150);
-                    }
-
-                    // Save to Supabase
-                    saveEarning(CLICK_VALUE);
+                    completeEarning();
                 }
             }, 1000);
         }
 
-        // Event listeners
+        function completeEarning() {
+            adOverlay.classList.add('hidden');
+            startBtn.disabled = false;
+            startBtn.textContent = '▶ Start Earning';
+            isEarning = false;
+
+            sessionEarnings += CLICK_VALUE;
+            watchCount++;
+            updateUI();
+            spawnCoinRain();
+
+            // Save to localStorage for persistence
+            const saved = JSON.parse(localStorage.getItem('earncoins_data') || '{}');
+            saved.totalEarnings = (saved.totalEarnings || 0) + CLICK_VALUE;
+            saved.watchCount = (saved.watchCount || 0) + 1;
+            localStorage.setItem('earncoins_data', JSON.stringify(saved));
+
+            // Update leaderboard with local data
+            updateLocalLeaderboard();
+        }
+
+        // ========== LOCAL LEADERBOARD (no backend needed) ==========
+        function getLocalLeaderboard() {
+            const saved = JSON.parse(localStorage.getItem('earncoins_data') || '{}');
+            const allData = JSON.parse(localStorage.getItem('earncoins_leaderboard') || '[]');
+            // Merge current user
+            const myEntry = {
+                id: visitorId,
+                totalEarnings: saved.totalEarnings || 0,
+                watchCount: saved.watchCount || 0
+            };
+            const filtered = allData.filter(e => e.id !== visitorId);
+            filtered.push(myEntry);
+            filtered.sort((a, b) => b.totalEarnings - a.totalEarnings);
+            return filtered.slice(0, 10);
+        }
+
+        function updateLocalLeaderboard() {
+            const data = getLocalLeaderboard();
+            localStorage.setItem('earncoins_leaderboard', JSON.stringify(data));
+            renderLeaderboard(data);
+        }
+
+        function renderLeaderboard(data) {
+            if (!data || data.length === 0) {
+                leaderboardList.innerHTML = '<li class="no-data">No earnings yet. Be the first!</li>';
+                return;
+            }
+            let html = '';
+            data.forEach((row, index) => {
+                const rank = index + 1;
+                const shortId = row.id.slice(0, 6) + '...';
+                const isMe = row.id === visitorId;
+                const earnings = row.totalEarnings || 0;
+                const cls = isMe ? ' leaderboard-item-me' : '';
+                html += `
+                    <li class="leaderboard-item${cls}">
+                        <span class="rank">#${rank}</span>
+                        <span class="name">${shortId}${isMe ? ' (you)' : ''}</span>
+                        <span class="earnings">${formatMoney(earnings)}</span>
+                    </li>
+                `;
+            });
+            leaderboardList.innerHTML = html;
+            leaderboardTime.textContent = '
+
+                leaderboardTime.textContent = 'just now';
+            } else {
+                const minutes = Math.floor((Date.now() - leaderboardTime.dataset.lastUpdate) / 60000);
+                leaderboardTime.textContent = minutes > 0 ? minutes + 'm ago' : 'just now';
+            }
+        }
+
+        // ========== INIT ==========
+        function init() {
+            // Load saved data for this visitor
+            const saved = JSON.parse(localStorage.getItem('earncoins_data') || '{}');
+            sessionEarnings = saved.totalEarnings || 0;
+            watchCount = saved.watchCount || 0;
+            updateUI();
+
+            // Load leaderboard
+            const leaderboardData = JSON.parse(localStorage.getItem('earncoins_leaderboard') || '[]');
+            if (leaderboardData.length > 0) {
+                renderLeaderboard(leaderboardData);
+            } else {
+                // Seed some demo entries
+                const demo = [
+                    { id: 'demo-abc123', totalEarnings: 2.50, watchCount: 50 },
+                    { id: 'demo-def456', totalEarnings: 1.75, watchCount: 35 },
+                    { id: 'demo-ghi789', totalEarnings: 0.95, watchCount: 19 }
+                ];
+                localStorage.setItem('earncoins_leaderboard', JSON.stringify(demo));
+                const allData = getLocalLeaderboard(); // merges current user
+                localStorage.setItem('earncoins_leaderboard', JSON.stringify(allData));
+                renderLeaderboard(allData);
+            }
+
+            // Set last update time for leaderboard
+            leaderboardTime.dataset.lastUpdate = Date.now();
+
+            // Refresh leaderboard every 15 seconds
+            setInterval(() => {
+                updateLocalLeaderboard();
+                leaderboardTime.dataset.lastUpdate = Date.now();
+            }, 15000);
+        }
+
+        // ========== EVENT LISTENERS ==========
         startBtn.addEventListener('click', startEarning);
 
-        // Initialize
-        (async function init() {
-            // Check if visitor already has earnings in Supabase and load
-            try {
-                const { data, error } = await supabase
-                    .from('visitors')
-                    .select('total_earnings')
-                    .eq('id', visitorId)
-                    .maybeSingle();
-                if (data && data.total_earnings) {
-                    // Optionally show past total? We will just show this visit earnings (0)
-                    // But we could also display total all time? For simplicity keep visit-only.
-                }
-            } catch (e) {}
-
-            loadLeaderboard();
-            // Refresh leaderboard every 15 seconds
-            setInterval(loadLeaderboard, 15000);
-        })();
+        // ========== START ==========
+        init();
     </script>
-
-    <!-- Note: You need to create a table "visitors" in Supabase with columns: id (text, primary key), total_earnings (float8), last_view (timestamptz). 
-         Also enable public access with RLS policy: allow insert/update/select for all (anon) since we use anonymous visitors.
-         Example SQL:
-         CREATE TABLE visitors (
-           id TEXT PRIMARY KEY,
-           total_earnings DOUBLE PRECISION DEFAULT 0,
-           last_view TIMESTAMPTZ DEFAULT NOW()
-         );
-         ALTER TABLE visitors ENABLE ROW LEVEL SECURITY;
-         CREATE POLICY "anon_all" ON visitors FOR ALL USING (true) WITH CHECK (true);
-    -->
 </body>
 </html>
+
+
